@@ -1,0 +1,7 @@
+Projeyi Çalıştırma Adımları:
+1. Bu klasörü ZIP'ten çıkartın.
+2. Klasör içinde terminal (PowerShell veya CMD) açın.
+3. Sırasıyla şu iki komutu çalıştırın:
+   npm install
+   npm run dev
+4. Terminalde görünen http://localhost:5173/ adresini tarayıcıda açın.

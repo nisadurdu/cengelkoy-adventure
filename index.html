@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çengelköy Adventure — Bosphorus Open-World Simulation</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <canvas id="webgl-canvas" class="webgl-canvas"></canvas>
+
+  <!-- =========================================================
+       TITLE SCREEN OVER LIVE 3D BOSPHORUS ORBIT
+       ========================================================= -->
+  <div id="intro-overlay" class="intro-overlay" role="button" tabindex="0" aria-label="Click anywhere to start Çengelköy Adventure">
+    <div class="intro-vignette" aria-hidden="true"></div>
+
+    <div class="intro-content">
+      <div class="coords-tag">ÇENGELKÖY · ISTANBUL · 41.050° N, 29.052° E</div>
+
+      <h1 class="intro-title">ÇENGELKÖY ADVENTURE</h1>
+      <p class="intro-subtitle">Bosphorus Open-World Simulation</p>
+
+      <!-- Stylized Çengelköy Cucumber Mascot -->
+      <div id="intro-cucumber-emblem" class="intro-cucumber-emblem" aria-hidden="true">
+        <svg viewBox="0 0 180 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cucEmblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7ef288" />
+              <stop offset="50%" stop-color="#2fa84f" />
+              <stop offset="100%" stop-color="#14582a" />
+            </linearGradient>
+          </defs>
+          <circle cx="90" cy="105" r="74" fill="rgba(86, 224, 200, 0.16)" stroke="rgba(246, 201, 87, 0.55)" stroke-width="2.5" />
+          <path d="M88 26 C86 14, 100 10, 102 22" stroke="#3c943e" stroke-width="5.5" fill="none" stroke-linecap="round" />
+          <path d="M86 25 C70 15, 62 25, 78 33 Z" fill="#63d668" stroke="#185427" stroke-width="2" />
+          <path d="M95 25 C112 13, 122 23, 105 33 Z" fill="#46b84f" stroke="#185427" stroke-width="2" />
+          <rect x="57" y="28" width="66" height="138" rx="33" fill="url(#cucEmblemGrad)" stroke="#0d401d" stroke-width="3.2" />
+          <ellipse cx="74" cy="78" rx="8" ry="34" fill="rgba(205, 255, 208, 0.45)" />
+          <circle cx="69" cy="58" r="2.6" fill="#145427" opacity="0.6" />
+          <circle cx="110" cy="70" r="2.8" fill="#145427" opacity="0.6" />
+          <circle cx="71" cy="128" r="2.8" fill="#145427" opacity="0.6" />
+          <circle cx="108" cy="138" r="2.5" fill="#145427" opacity="0.6" />
+          <circle cx="77" cy="78" r="5.5" fill="#0b2414" />
+          <circle cx="103" cy="78" r="5.5" fill="#0b2414" />
+          <circle cx="79" cy="75.8" r="2" fill="#ffffff" />
+          <circle cx="105" cy="75.8" r="2" fill="#ffffff" />
+          <ellipse cx="69" cy="88" rx="4.8" ry="2.6" fill="#ff9898" opacity="0.65" />
+          <ellipse cx="111" cy="88" rx="4.8" ry="2.6" fill="#ff9898" opacity="0.65" />
+          <path d="M81 91 Q90 101 99 91" stroke="#0b2414" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M56 105 Q90 118 124 105 L122 118 Q90 130 58 118 Z" fill="#1d9689" stroke="#0b4640" stroke-width="2" />
+        </svg>
+      </div>
+
+      <div class="intro-click-prompt">
+        <span class="pulse-dot"></span>
+        <span>CLICK ANYWHERE TO START</span>
+      </div>
+
+      <div class="intro-actions">
+        <button id="btn-how-made" class="intro-btn" type="button">How It Was Made</button>
+        <button id="btn-controls" class="intro-btn" type="button">Controls</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal (How It Was Made / Controls) -->
+  <div id="info-modal" class="info-modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="info-card glass-panel">
+      <div class="info-head">
+        <h2 id="info-modal-title">How It Was Made</h2>
+        <button id="info-close-btn" class="info-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="info-modal-body" class="info-body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       IN-GAME HUD (Strictly English)
+       ========================================================= -->
+  <div id="game-hud" class="game-hud hidden">
+    <div class="hud-top-left">
+      <div class="glass-pill coords-mini">41.050° N, 29.052° E</div>
+      <div id="pipeline-badge" class="glass-pill pipeline-mini">OSM + Terrarium DEM</div>
+      <button id="sound-btn" class="glass-pill hud-btn" type="button">🔊 Sound: ON</button>
+    </div>
+
+    <!-- Top-Right: POINTS, CUCUMBERS, and Active Quest Card -->
+    <aside class="hud-top-right">
+      <div class="counters-row">
+        <div class="counter-box glass-panel">
+          <span class="counter-label">POINTS</span>
+          <span id="points-value" class="counter-val gold">0</span>
+        </div>
+        <div id="cucumber-box" class="counter-box glass-panel">
+          <span class="counter-label">🥒 CUCUMBERS</span>
+          <span id="cucumber-value" class="counter-val green">0 / 10</span>
+        </div>
+      </div>
+
+      <section class="quest-card glass-panel" aria-label="Active Quest">
+        <div class="quest-card-top">
+          <span id="active-quest-badge" class="quest-badge">QUEST 1 OF 5</span>
+          <span id="quest-timer" class="quest-timer">00:00</span>
+        </div>
+        <h2 id="active-quest-title" class="active-quest-title">Quest 1 – Tea at Historic Çınaraltı</h2>
+        <p id="active-quest-desc" class="active-quest-desc">
+          Visit Tarihi Çınaraltı and drink Turkish tea under the plane tree.
+        </p>
+        <div class="quest-beacon-row">
+          <span id="quest-distance" class="quest-distance">📍 -- m</span>
+          <span id="quest-direction" class="quest-direction">🧭 --</span>
+        </div>
+        <div class="quest-checklist-divider"></div>
+        <ul id="quest-checklist" class="quest-checklist"></ul>
+      </section>
+    </aside>
+
+    <!-- Bottom-Left Circular Minimap -->
+    <div class="hud-bottom-left">
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="192" height="192"></canvas>
+      </div>
+    </div>
+
+    <!-- Bottom-Center Action Prompt & Controls -->
+    <div class="hud-bottom-center">
+      <div id="action-prompt" class="action-prompt hidden" role="status" aria-live="polite">
+        <span id="action-prompt-text">Press E to Interact</span>
+      </div>
+      <div class="controls-bar glass-panel">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span class="sep">•</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+        <span class="sep">•</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span class="sep">•</span>
+        <span><strong>Drag</strong> Orbit</span>
+        <span class="sep">•</span>
+        <span><kbd>E</kbd> Interact / Drive</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Location Badge -->
+    <div class="hud-bottom-right">
+      <div class="location-pill glass-panel">
+        <span class="loc-dot"></span>
+        <div>
+          <div class="loc-caption">CURRENT ZONE</div>
+          <div id="zone-badge" class="loc-name">Çengelköy Cd.</div>
+        </div>
+      </div>
+      <div id="vehicle-pill" class="vehicle-pill glass-panel">🚶 On Foot</div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="victory-modal" class="victory-modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="victory-card glass-panel">
+      <div class="victory-badge">ÇENGELKÖY EXPLORER COMPLETE</div>
+      <h2 id="victory-title" class="victory-title">Congratulations! You completed Çengelköy Adventure!</h2>
+      <p class="victory-desc">
+        You explored the real Çengelköy–Kuleli coastline, sipped tea under the historic plane tree at Çınaraltı,
+        enjoyed a waffle at Granny's, drove along the Bosphorus, parked cleanly at İSPARK, visited Kuleli Military High
+        School, and found all 10 hidden Çengelköy cucumbers!
+      </p>
+      <div class="victory-stats">
+        <div class="vstat">
+          <span id="final-points" class="vstat-val">0</span>
+          <span class="vstat-lbl">Total Points</span>
+        </div>
+        <div class="vstat">
+          <span class="vstat-val">5 / 5</span>
+          <span class="vstat-lbl">Main Quests</span>
+        </div>
+        <div class="vstat">
+          <span class="vstat-val">10 / 10</span>
+          <span class="vstat-lbl">Cucumbers</span>
+        </div>
+      </div>
+      <button id="play-again-btn" class="play-again-btn" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
